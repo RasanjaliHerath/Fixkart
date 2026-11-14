@@ -1,0 +1,5 @@
+import { NavLink } from 'react-router-dom'
+import { BookOpenCheck, LayoutDashboard, MapPin, Package, Settings, Heart, LogOut } from 'lucide-react'
+import useAuth from '../../hooks/useAuth.js'
+const links=[['/profile','Dashboard',LayoutDashboard],['/profile/orders','My Orders',Package],['/profile/repairs','My Repairs',BookOpenCheck],['/profile/wishlist','My Wishlist',Heart],['/profile/addresses','Address Book',MapPin],['/profile/settings','Account Settings',Settings]]
+export default function AccountSidebar(){const{customer,signOut}=useAuth();return <aside className="account-sidebar"><div className="account-user"><span className="account-avatar">{customer?.name?.slice(0,1)||'D'}</span><div><strong>{customer?.name||'Demo Customer'}</strong><small>{customer?.id ? 'Customer account' : 'Demo account'}</small></div></div><nav aria-label="Account navigation">{links.map(([to,label,Icon])=><NavLink key={to} to={to} end={to==='/profile'} className={({isActive})=>`account-nav-link ${isActive?'active':''}`}><Icon size={17}/>{label}</NavLink>)}<button className="account-nav-link account-signout" onClick={signOut}><LogOut size={17}/>Sign Out</button></nav></aside>}

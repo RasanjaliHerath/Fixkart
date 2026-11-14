@@ -1,0 +1,2 @@
+import { Minus, Plus } from 'lucide-react'
+export default function QuantitySelector({ value, max, onChange }) { return <div className="pdp-quantity" aria-label="Product quantity"><button type="button" aria-label="Decrease quantity" disabled={value<=1} onClick={()=>onChange(Math.max(1,value-1))}><Minus size={15}/></button><output aria-live="polite">{value}</output><button type="button" aria-label="Increase quantity" disabled={value>=max} onClick={()=>onChange(Math.min(max,value+1))}><Plus size={15}/></button></div> }

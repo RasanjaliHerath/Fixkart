@@ -1,0 +1,6 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowLeft, Info } from 'lucide-react'
+import AuthFormLayout from '../components/auth/AuthFormLayout.jsx'
+import FormField from '../components/auth/FormField.jsx'
+export default function ForgotPassword(){const[requested,setRequested]=useState(false);return <AuthFormLayout><span className="eyebrow">ACCOUNT SUPPORT</span><h1>Forgot Your Password?</h1><p className="auth-intro">Enter your email address to request a password reset when account services are available.</p><form className="auth-form" onSubmit={event=>{event.preventDefault();setRequested(true)}}><FormField id="reset-email" label="Email address" type="email" placeholder="you@example.com" autoComplete="email" required/><button className="auth-submit secondary" type="submit">Request Password Reset <ArrowLeft size={16}/></button></form>{requested&&<p className="auth-notice" role="status"><Info size={16}/>Password recovery is not available in demo mode. No email was sent.</p>}<Link className="auth-back-link" to="/login"><ArrowLeft size={15}/>Back to Login</Link><p className="auth-disclaimer">No reset token is generated and no account information is sent.</p></AuthFormLayout>}

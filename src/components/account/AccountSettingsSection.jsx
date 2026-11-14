@@ -1,0 +1,1 @@
+export default function AccountSettingsSection({title,description,children}){return <section className="account-settings-section"><header><h3>{title}</h3>{description&&<p>{description}</p>}</header><div>{children}</div></section>}

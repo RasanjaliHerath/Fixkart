@@ -1,0 +1,2 @@
+import { MessageSquareText } from 'lucide-react'
+export default function ProductReviews() { return <section className="pdp-detail-section pdp-reviews"><div className="pdp-section-heading"><span className="eyebrow">CUSTOMER FEEDBACK</span><h2>Reviews</h2></div><div className="pdp-empty-reviews"><span><MessageSquareText size={20}/></span><div><strong>No product reviews in this demo yet</strong><p>FixKart has no submitted review data for this item. Ratings and verified purchases are not represented.</p></div></div></section> }

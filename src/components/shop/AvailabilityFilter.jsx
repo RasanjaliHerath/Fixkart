@@ -1,0 +1,2 @@
+const options = [['all','All products'],['in-stock','In stock'],['out-of-stock','Out of stock']]
+export default function AvailabilityFilter({ value, onChange }) { return <details className="filter-section" open><summary>Availability</summary><div className="filter-options">{options.map(([id,label]) => <label className="filter-check" key={id}><input type="radio" name="availability" checked={value === id} onChange={() => onChange(id === 'all' ? '' : id)} /><span>{label}</span></label>)}</div></details> }

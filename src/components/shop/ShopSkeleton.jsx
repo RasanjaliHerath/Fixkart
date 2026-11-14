@@ -1,0 +1,1 @@
+export default function ShopSkeleton() { return <div className="shop-skeleton-grid" aria-label="Loading products" aria-busy="true">{Array.from({ length: 8 }, (_, index) => <div className="shop-skeleton-card" key={index}><span /><i /><i /><b /></div>)}</div> }

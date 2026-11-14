@@ -1,0 +1,5 @@
+import { ArrowRight, BadgePercent } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
+import { Link } from 'react-router-dom'
+import Container from '../common/Container.jsx'
+export default function OffersBanner() { const reduceMotion = useReducedMotion(); return <Container><motion.section className="offers-banner" initial={reduceMotion ? false : { opacity: 0, y: 16 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true }}><div className="offers-copy"><span className="eyebrow"><BadgePercent size={15} /> FIXKART OFFERS</span><h2>Upgrade More.<br />Spend Less.</h2><p>Explore special deals on mobile accessories and repair essentials.</p><Link className="button button-white" to="/offers">Explore Offers <ArrowRight size={16} /></Link><small>Promotional section preview · No active offers are represented</small></div><div className="offer-art" aria-hidden="true"><span className="offer-disc" /><img src="/images/fixkart-hero.svg" alt="" loading="lazy" /><span className="offer-tag">Explore<br />what's new</span></div></motion.section></Container> }

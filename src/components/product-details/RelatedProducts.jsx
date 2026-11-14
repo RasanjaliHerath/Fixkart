@@ -1,0 +1,2 @@
+import ProductCard from '../products/ProductCard.jsx'
+export default function RelatedProducts({ products }) { if (!products.length) return null; return <section className="pdp-related"><div className="pdp-section-heading"><span className="eyebrow">MORE TO EXPLORE</span><h2>Related products</h2></div><div className="pdp-related-grid">{products.map((product)=><ProductCard key={product.id} product={product}/>)}</div></section> }

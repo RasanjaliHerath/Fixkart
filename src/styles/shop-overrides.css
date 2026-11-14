@@ -1,0 +1,5 @@
+.price-filter-actions { display: flex; justify-content: space-between; align-items: center; }
+.filter-apply { margin-top: 6px; padding: 5px 9px; color: white; border: 0; border-radius: 6px; background: var(--accent); font-size: 9px; font-weight: 700; cursor: pointer; }
+.list-cart-status { color: var(--accent); font-size: 9px; }
+.list-product-actions>div .product-add { flex-basis: auto; }
+@media(min-width:1400px) { .shop-product-grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }

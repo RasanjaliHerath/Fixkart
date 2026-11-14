@@ -1,0 +1,1 @@
+export default function StatCard({icon:Icon,label,value,note,tone='blue'}){return <article className={`admin-stat-card tone-${tone}`}><span><Icon size={19}/></span><div><small>{label}</small><strong>{value}</strong><p>{note}</p></div></article>}

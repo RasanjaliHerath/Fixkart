@@ -1,0 +1,4 @@
+import { ShieldCheck, ShoppingBag, CalendarDays, MessagesSquare } from 'lucide-react'
+import Container from '../common/Container.jsx'
+const items = [{ title: 'Quality Mobile Parts', text: 'Explore parts for compatible devices.', icon: ShieldCheck }, { title: 'Convenient Shopping', text: 'Browse mobile essentials in one place.', icon: ShoppingBag }, { title: 'Repair Booking', text: 'Plan a repair for common phone issues.', icon: CalendarDays }, { title: 'Customer Support', text: 'Find help as you explore FixKart.', icon: MessagesSquare }]
+export default function TrustHighlights() { return <Container><section className="trust-strip" aria-label="FixKart services">{items.map(({ title, text, icon: Icon }) => <article className="trust-item" key={title}><span><Icon size={20} /></span><div><h2>{title}</h2><p>{text}</p></div></article>)}</section></Container> }

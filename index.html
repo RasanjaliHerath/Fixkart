@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="description" content="FixKart — mobile phone parts, accessories and repair booking. Best Parts. Best Repairs." />
+    <title>FixKart — Best Parts. Best Repairs.</title>
+    <script>
+      try {
+        const saved = JSON.parse(localStorage.getItem('fixkart-theme') || '{}')
+        const accents = { ocean: '#2563EB', royal: '#7C3AED', emerald: '#059669', sunset: '#EA580C', rose: '#E11D48' }
+        const accent = accents[saved.accent] || accents.ocean
+        const dark = saved.mode === 'dark' || (saved.mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = saved.accent || 'ocean'
+        document.documentElement.dataset.mode = dark ? 'dark' : 'light'
+        document.documentElement.style.setProperty('--accent', accent)
+        document.documentElement.style.setProperty('--accent-soft', `${accent}18`)
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
