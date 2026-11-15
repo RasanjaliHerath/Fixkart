@@ -19,7 +19,7 @@ export async function deleteRepairBooking(id) { await api.delete(`/repairs/${enc
 
 export async function getMyRepairs() { return (await api.get('/repair-bookings/my')).data }
 
-export async function updateRepairStatus(id, status) { return (await api.patch('/repairs/' + encodeURIComponent(id) + '/status', { status })).data }
+export async function updateRepairStatus(id, status, expectedStatus) { return (await api.patch('/repairs/' + encodeURIComponent(id) + '/status', { status, expectedStatus })).data }
 
 export async function getMyRepair(id) {
   return (await api.get('/repair-bookings/my/' + encodeURIComponent(id))).data

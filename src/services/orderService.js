@@ -23,3 +23,7 @@ export async function submitCheckout(details) { return (await api.post('/checkou
 export async function getCheckoutReceipt(id) { return (await api.get('/checkout/' + encodeURIComponent(id))).data }
 
 export async function getMyOrders() { return (await api.get('/orders/my')).data }
+
+export async function recoverCheckout(key) {
+  return (await api.get('/checkout/attempts/' + encodeURIComponent(key))).data
+}

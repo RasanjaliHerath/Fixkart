@@ -1,7 +1,7 @@
 import fallbackImage from '../assets/images/display.svg'
 import api, { imageForm, mediaUrl } from './api.js'
 
-function fromApi(product) {
+export function fromApi(product) {
   const id = String(product.id)
   const category = product.category || 'uncategorized'
   return {

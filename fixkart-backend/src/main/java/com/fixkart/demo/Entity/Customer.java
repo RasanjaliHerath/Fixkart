@@ -24,6 +24,20 @@ public class Customer {
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String hash) { passwordHash = hash; }
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean orderUpdates;
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean repairUpdates;
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean offerNews;
+
+    public boolean isOrderUpdates() { return orderUpdates; }
+    public void setOrderUpdates(boolean value) { orderUpdates = value; }
+    public boolean isRepairUpdates() { return repairUpdates; }
+    public void setRepairUpdates(boolean value) { repairUpdates = value; }
+    public boolean isOfferNews() { return offerNews; }
+    public void setOfferNews(boolean value) { offerNews = value; }
+
     public Customer() { }
     public Customer(String name, String email, String phone, String address) {
         this.name = name; this.email = email; this.phone = phone; this.address = address;
@@ -39,3 +53,4 @@ public class Customer {
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
 }
+

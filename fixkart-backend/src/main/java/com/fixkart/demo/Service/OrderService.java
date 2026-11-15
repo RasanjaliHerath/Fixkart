@@ -17,11 +17,13 @@ import java.util.List;
 public class OrderService {
     private static final java.util.Set<String> ALLOWED_STATUSES = java.util.Set.of(
             "PLACED", "CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED");
+    private final com.fixkart.demo.Repository.CustomerAddressRepository addresses;
     private final PromotionPricing pricing;
     private final OrderRepository orders;
     private final CustomerRepository customers;
     private final ProductRepository products;
-    public OrderService(OrderRepository orders, CustomerRepository customers, ProductRepository products, PromotionPricing pricing) {
+    public OrderService(OrderRepository orders, CustomerRepository customers, ProductRepository products, PromotionPricing pricing, com.fixkart.demo.Repository.CustomerAddressRepository addresses) {
+        this.addresses = addresses;
         this.pricing = pricing;
         this.orders = orders; this.customers = customers; this.products = products;
     }
@@ -52,7 +54,7 @@ public class OrderService {
         return orders.save(order);
     }
     @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
-    public Order checkout(Long customerId, Long productId, Integer quantity, String address, String key, java.math.BigDecimal reviewedPrice, java.math.BigDecimal reviewedTotal) {
+    public Order checkout(Long customerId, Long productId, Integer quantity, String address, String key, java.math.BigDecimal reviewedPrice, java.math.BigDecimal reviewedTotal, Long savedAddressId) {
         customers.findByIdForCheckout(customerId).orElseThrow(() -> ProductService.missing("Customer", customerId));
         var previous = orders.findByCustomerIdAndRequestKey(customerId, key);
         if (previous.isPresent()) {
@@ -62,12 +64,21 @@ public class OrderService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Request key already used for different checkout details");
             return order;
         }
+        if (savedAddressId != null && !addresses.existsByIdAndCustomerId(savedAddressId, customerId))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Saved address not found");
         if (reviewedTotal == null && reviewedPrice == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Review the checkout total before ordering");
         Order order = placeOrder(customerId, productId, quantity, "PURCHASE", reviewedPrice, reviewedTotal);
         order.setDeliveryAddress(address);
         order.setRequestKey(key);
         return order;
+    }
+
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
+    public Order recoverCheckout(Long customerId, String key) {
+        customers.findByIdForCheckout(customerId).orElseThrow(() -> ProductService.missing("Customer", customerId));
+        return orders.findByCustomerIdAndRequestKey(customerId, key)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Checkout receipt not found"));
     }
 
     public Order customerReceipt(Long customerId, Long id) {
@@ -109,7 +120,10 @@ public class OrderService {
         if ("CANCELLED".equalsIgnoreCase(order.getStatus())) return order;
         if (!"PLACED".equalsIgnoreCase(order.getStatus())) throw new ResponseStatusException(HttpStatus.CONFLICT, "Only a placed order can be cancelled");
         Product product = products.findByIdForUpdate(order.getProduct().getId()).orElseThrow(() -> ProductService.missing("Product", order.getProduct().getId()));
-        product.setStock(product.getStock() + order.getQuantity());
+        long restoredStock = (long) product.getStock() + order.getQuantity();
+        if (restoredStock < 0 || restoredStock > Integer.MAX_VALUE)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cancellation would exceed the valid stock range");
+        product.setStock((int) restoredStock);
         order.setStatus("CANCELLED");
         return orders.save(order);
     }

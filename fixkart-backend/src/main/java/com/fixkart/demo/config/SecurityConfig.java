@@ -59,7 +59,7 @@ public class SecurityConfig {
         CookieCsrfTokenRepository csrfRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrfRepository.setCookiePath("/");
         return http.securityMatchers(matchers -> matchers
-                        .requestMatchers("/api/customer-auth/**", "/api/checkout", "/api/checkout/**", "/api/repair-bookings", "/api/repair-bookings/**")
+                        .requestMatchers("/api/customer-auth/**", "/api/checkout", "/api/checkout/**", "/api/repair-bookings", "/api/repair-bookings/**", "/api/customer-addresses", "/api/customer-addresses/**", "/api/wishlist", "/api/wishlist/**")
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/orders/my")
                         .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/api/orders/my"))
                 .cors(Customizer.withDefaults())
@@ -111,5 +111,7 @@ public class SecurityConfig {
                 .build();
     }
 }
+
+
 
 

@@ -17,7 +17,7 @@ class OrderServiceTest {
     private final OrderRepository orders = mock(OrderRepository.class);
     private final CustomerRepository customers = mock(CustomerRepository.class);
     private final ProductRepository products = mock(ProductRepository.class);
-    private final OrderService service = new OrderService(orders, customers, products, new com.fixkart.demo.Service.PromotionPricing(mock(com.fixkart.demo.Repository.PromotionRepository.class)));
+    private final OrderService service = new OrderService(orders, customers, products, new com.fixkart.demo.Service.PromotionPricing(mock(com.fixkart.demo.Repository.PromotionRepository.class)), mock(com.fixkart.demo.Repository.CustomerAddressRepository.class));
 
     @Test
     void placeOrderCalculatesTotalAndDeductsStock() {
@@ -32,5 +32,45 @@ class OrderServiceTest {
         assertEquals(new BigDecimal("5000.00"), order.getTotalPrice());
         assertEquals(3, product.getStock());
         verify(orders).save(order);
+    }
+
+    @Test
+    void cancellationCanRestoreStockExactlyToIntegerLimit() {
+        Product product = productFixture(Integer.MAX_VALUE - 1);
+        Order order = placedOrder(product);
+        when(orders.save(order)).thenReturn(order);
+
+        assertSame(order, service.cancelOrder(1L));
+        assertEquals(Integer.MAX_VALUE, product.getStock());
+        assertEquals("CANCELLED", order.getStatus());
+    }
+
+    @Test
+    void cancellationOverflowLeavesStockAndOrderUnchanged() {
+        Product product = productFixture(Integer.MAX_VALUE);
+        Order order = placedOrder(product);
+
+        var error = assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> service.cancelOrder(1L));
+        assertEquals(409, error.getStatusCode().value());
+        assertEquals(Integer.MAX_VALUE, product.getStock());
+        assertEquals("PLACED", order.getStatus());
+        verify(orders, never()).save(any(Order.class));
+    }
+
+    private Product productFixture(int stock) {
+        Product product = new Product("Screen", "", BigDecimal.ONE, stock, "Parts", "FixKart", null);
+        product.setId(2L);
+        when(products.findByIdForUpdate(2L)).thenReturn(Optional.of(product));
+        return product;
+    }
+
+    private Order placedOrder(Product product) {
+        Order order = new Order();
+        order.setProduct(product);
+        order.setQuantity(1);
+        order.setStatus("PLACED");
+        when(orders.findByIdForUpdate(1L)).thenReturn(Optional.of(order));
+        return order;
     }
 }

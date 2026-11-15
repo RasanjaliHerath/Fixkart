@@ -27,10 +27,10 @@ public class RepairBookingController {
     @GetMapping("/{id}") public RepairBooking getBooking(@PathVariable Long id) { return bookings.getBookingById(id); }
     @PostMapping @ResponseStatus(HttpStatus.CREATED) public RepairBooking createBooking(@Valid @RequestBody RepairBooking booking) { return bookings.createBooking(booking); }
     @PutMapping("/{id}") public RepairBooking updateBooking(@PathVariable Long id, @Valid @RequestBody RepairBooking booking) { return bookings.updateBooking(id, booking); }
-    public record StatusUpdate(@jakarta.validation.constraints.NotBlank String status) {}
+    public record StatusUpdate(@jakarta.validation.constraints.NotBlank String status, @jakarta.validation.constraints.Size(max=40) String expectedStatus) {}
     @PatchMapping("/{id}/status")
     public RepairBooking updateStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdate update) {
-        return bookings.updateStatus(id, update.status());
+        return bookings.updateStatus(id, update.status(), update.expectedStatus());
     }
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

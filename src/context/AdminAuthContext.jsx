@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { authenticateAdmin, checkAdminSession, logoutAdmin, getApiErrorMessage } from '../services/api.js'
+import { authenticateAdmin, checkAdminSession, logoutAdmin, getApiErrorMessage, onAdminSessionExpired } from '../services/api.js'
 import { AdminAuthContext } from './AdminAuthState.js'
 
 export function AdminAuthProvider({ children }) {
@@ -12,6 +12,10 @@ export function AdminAuthProvider({ children }) {
       .catch(() => {}).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [])
+  useEffect(() => onAdminSessionExpired(() => {
+    setAuthenticated(false)
+    setError('Your administrator session expired. Sign in again to continue.')
+  }), [])
   const login = useCallback(async (username, password) => {
     setLoading(true); setError('')
     try { await authenticateAdmin(username, password); setAuthenticated(true); return true }

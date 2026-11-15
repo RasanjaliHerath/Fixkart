@@ -1,2 +1,85 @@
+:root {
+  --motion-fast: 150ms;
+  --motion-panel: 220ms;
+  --motion-page: 320ms;
+  --motion-ease: cubic-bezier(.22, .61, .36, 1);
+  --motion-stagger: 30ms;
+}
+
 @keyframes loading { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
 @keyframes menu-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fk-fade { from { opacity: .65; } to { opacity: 1; } }
+@keyframes fk-enter { from { opacity: .65; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fk-confirm { from { opacity: .65; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+
+.motion-page { animation: fk-fade var(--motion-page) var(--motion-ease); }
+.motion-stagger > *,
+:is(.product-grid, .shop-product-grid, .shop-product-list, .account-wishlist-grid, .account-card-stack, .address-grid, .admin-stat-grid) > * {
+  animation: fk-enter var(--motion-panel) var(--motion-ease) backwards;
+}
+:is(.motion-stagger, .product-grid, .shop-product-grid, .shop-product-list, .account-wishlist-grid, .account-card-stack, .address-grid, .admin-stat-grid) > :nth-child(2) { animation-delay: var(--motion-stagger); }
+:is(.motion-stagger, .product-grid, .shop-product-grid, .shop-product-list, .account-wishlist-grid, .account-card-stack, .address-grid, .admin-stat-grid) > :nth-child(3) { animation-delay: calc(2 * var(--motion-stagger)); }
+:is(.motion-stagger, .product-grid, .shop-product-grid, .shop-product-list, .account-wishlist-grid, .account-card-stack, .address-grid, .admin-stat-grid) > :nth-child(4) { animation-delay: calc(3 * var(--motion-stagger)); }
+
+:is(.admin-dialog, .account-confirm-modal, .phase5-confirm-dialog, .admin-header-popover, .theme-popover, .shop-menu,
+  .repair-track-result, .order-confirmation-card, .address-form, .auth-notice, .admin-toast, .active-filters,
+  .product-status, .quick-status, .pdp-cart-message, .account-inline-message, .checkout-form-error) {
+  animation: fk-enter var(--motion-panel) var(--motion-ease);
+}
+:is(.order-success-icon, .repair-confirmation-check, .order-timeline .active > span, .wishlist-button[aria-pressed="true"] svg,
+  .pdp-wishlist[aria-pressed="true"] svg) {
+  animation: fk-confirm var(--motion-panel) var(--motion-ease);
+}
+:is(.pdp-main-image, .quick-view-image) > img { animation: fk-fade var(--motion-panel) var(--motion-ease); }
+:is(.page-main, .admin-main) :is(input, textarea, select) {
+  transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
+}
+:is(.page-main, .admin-main, .site-header) :is(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:is(.button, .ro-button, .account-button, .admin-button, .admin-primary-button, .product-add, .cart-qty-controls button) {
+  transition: transform var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease, color var(--motion-fast) ease;
+}
+:is(.button, .ro-button, .account-button, .admin-button, .admin-primary-button, .product-add, .cart-qty-controls button):active:not(:disabled) {
+  transform: scale(.98);
+}
+.admin-table tbody td { transition: background-color var(--motion-fast) ease; }
+:is(.repair-error, .auth-error, .admin-form-error, .checkout-field [role="alert"]) { animation: fk-fade var(--motion-fast) ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.product-image-wrap, .list-product-image) img { transition: transform var(--motion-panel) var(--motion-ease); }
+  :is(.product-image-wrap, .list-product-image):hover img { transform: scale(1.035); }
+  .motion-offer { transition: transform var(--motion-panel) var(--motion-ease); }
+  .motion-offer:hover { transform: translateY(-3px); }
+  .admin-table tbody tr:hover td { background-color: var(--surface-alt); }
+}
+
+@media (max-width: 760px) {
+  :root { --motion-panel: 180ms; --motion-page: 250ms; --motion-stagger: 20ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  :is(.product-image-wrap, .list-product-image):hover img,
+  .motion-offer:hover { transform: none; }
+}
+
+/* Suspense removes this optional brand treatment as soon as the route is ready. */
+@keyframes fk-brand-visible { from { opacity: 0; } to { opacity: 1; } }
+.route-preloader {
+  pointer-events: none;
+  animation: fk-brand-visible var(--motion-fast) ease 180ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-preloader { display: none; }
+}

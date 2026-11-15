@@ -26,8 +26,9 @@ public class RepairBookingService {
 
     public List<RepairBooking> getAllBookings() { return bookings.findAll(); }
     public RepairBooking getBookingById(Long id) { return bookings.findById(id).orElseThrow(() -> ProductService.missing("Repair booking", id)); }
+    @org.springframework.transaction.annotation.Transactional
     public RepairBooking updateBooking(Long id, RepairBooking details) {
-        RepairBooking booking = getBookingById(id);
+        RepairBooking booking = lockBooking(id);
         booking.setCustomerName(details.getCustomerName()); booking.setEmail(details.getEmail()); booking.setPhone(details.getPhone());
         booking.setDeviceModel(details.getDeviceModel()); booking.setFault(details.getFault());
         if (details.getStatus() != null && !details.getStatus().isBlank()) {
@@ -37,10 +38,16 @@ public class RepairBookingService {
         return bookings.save(booking);
     }
     @org.springframework.transaction.annotation.Transactional
-    public RepairBooking updateStatus(Long id, String status) {
-        RepairBooking booking = getBookingById(id);
+    public RepairBooking updateStatus(Long id, String status, String expectedStatus) {
+        RepairBooking booking = lockBooking(id);
+        if (expectedStatus != null && !booking.getStatus().equals(expectedStatus))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT, "Repair status changed. Refresh and try again.");
         applyStatus(booking, status.trim().toUpperCase(java.util.Locale.ROOT));
         return bookings.save(booking);
+    }
+
+    private RepairBooking lockBooking(Long id) {
+        return bookings.findByIdForUpdate(id).orElseThrow(() -> ProductService.missing("Repair booking", id));
     }
 
     private void applyStatus(RepairBooking booking, String next) {

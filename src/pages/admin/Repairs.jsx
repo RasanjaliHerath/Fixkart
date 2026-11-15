@@ -7,6 +7,12 @@ import useAdminDemo from '../../hooks/useAdminDemo.js'
 import { deleteRepairBooking, getAllRepairBookings, updateRepairStatus } from '../../services/repairService.js'
 
 const statuses = ['PENDING', 'UNDER_REVIEW', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']
+const nextStatuses = {
+  PENDING: ['IN_PROGRESS', 'CANCELLED'],
+  UNDER_REVIEW: ['IN_PROGRESS', 'CANCELLED'],
+  IN_PROGRESS: ['COMPLETED', 'CANCELLED'],
+}
+
 export default function Repairs() {
   const { notify } = useAdminDemo()
   const [bookings, setBookings] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState('')
@@ -20,11 +26,17 @@ export default function Repairs() {
   const changeStatus = async (booking, next) => {
     setSavingId(booking.id)
     try {
-      const saved = await updateRepairStatus(booking.id, next)
+      const saved = await updateRepairStatus(booking.id, next, booking.status)
       setBookings((current) => current.map((item) => item.id === saved.id ? saved : item)); if (details?.id === saved.id) setDetails(saved)
       await load()
       notify(`Repair booking #${saved.id} updated.`)
-    } catch (err) { notify(err.userMessage || 'Repair status could not be updated.') }
+    } catch (err) {
+      if (err.response?.status === 409) {
+        setDetails(null)
+        await load()
+        notify('The repair status changed or the transition is no longer allowed. Review the refreshed list.')
+      } else notify(err.userMessage || 'Repair status could not be updated.')
+    }
     finally { setSavingId(null) }
   }
   const remove = async () => {
@@ -38,7 +50,7 @@ export default function Repairs() {
     { label: 'Date', key: 'bookingDate', render: item => new Date(item.bookingDate).toLocaleString() },
     { label: 'Device model', key: 'deviceModel' },
     { label: 'Fault', key: 'fault', render: (item) => <span title={item.fault}>{item.fault.length > 50 ? `${item.fault.slice(0, 50)}…` : item.fault}</span> },
-    { label: 'Status', key: 'status', render: (item) => <select aria-label={`Update status for repair ${item.id}`} value={item.status} disabled={savingId === item.id} onChange={(event) => changeStatus(item, event.target.value)}>{statuses.map((status) => <option key={status}>{status}</option>)}</select> },
+    { label: 'Status', key: 'status', render: (item) => <select aria-label={`Update status for repair ${item.id}`} value={item.status} disabled={savingId !== null || !nextStatuses[item.status]?.length} onChange={(event) => changeStatus(item, event.target.value)}>{[item.status, ...(nextStatuses[item.status] || [])].map(status => <option key={status}>{status}</option>)}</select> },
     { label: 'Actions', key: 'actions', render: (item) => <span className="admin-row-actions"><button aria-label={`View booking ${item.id}`} onClick={() => setDetails(item)}>View</button><button aria-label={`Delete booking ${item.id}`} onClick={() => setDeleting(item)}><Trash2 size={15}/></button></span> },
   ]
   return <div className="admin-page-content"><header className="admin-page-heading"><div><span className="admin-eyebrow">SERVICE MANAGEMENT</span><h1>Repair Bookings</h1><p>Booking records and status updates are saved in the backend.</p></div><button className="admin-button secondary" onClick={load} disabled={loading}>Refresh</button></header>

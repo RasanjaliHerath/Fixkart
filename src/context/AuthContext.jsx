@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { currentCustomer, endDemoSession, loginCustomer, logoutCustomer, readDemoSession, startDemoSession } from '../services/authService.js'
+import { currentCustomer, endDemoSession, loginCustomer, logoutCustomer, readDemoSession, startDemoSession, updateCustomerProfile } from '../services/authService.js'
 import { AuthContext } from './AuthState.js'
 export function AuthProvider({ children }) {
   const [customer, setCustomer] = useState(readDemoSession)
@@ -26,6 +26,11 @@ export function AuthProvider({ children }) {
       setAuthError('')
     } catch (error) { setAuthError(error.userMessage || 'Sign-out failed. Try again.') }
   }, [])
-  const value = useMemo(() => ({ customer, loading, authError, isDemoSession: Boolean(customer && !customer.id), startDemo, signIn, signOut }), [customer, loading, authError, startDemo, signIn, signOut])
+  const saveProfile = useCallback(async data => {
+    const profile = await updateCustomerProfile(data)
+    setCustomer(current => current?.id === profile.id ? profile : current)
+  }, [])
+  const value = useMemo(() => ({ customer, loading, authError, isDemoSession: Boolean(customer && !customer.id), startDemo, signIn, signOut, saveProfile }), [customer, loading, authError, startDemo, signIn, signOut, saveProfile])
   return <AuthContext.Provider value={value}>{authError && <p role="alert">{authError}</p>}{children}</AuthContext.Provider>
 }
+

@@ -23,3 +23,16 @@ export async function registerCustomer(details) { return (await api.post('/custo
 export async function loginCustomer(details) { return (await api.post('/customer-auth/login', details)).data }
 export async function currentCustomer() { return (await api.get('/customer-auth/me')).data }
 export async function logoutCustomer() { await api.post('/customer-auth/logout') }
+
+export async function updateCustomerProfile(data) {
+  return (await api.put('/customer-auth/settings/profile', data)).data
+}
+export async function getNotificationPreferences() {
+  return (await api.get('/customer-auth/settings/notifications')).data
+}
+export async function saveNotificationPreferences(data) {
+  return (await api.put('/customer-auth/settings/notifications', data)).data
+}
+export async function changeCustomerPassword(data) {
+  await api.put('/customer-auth/settings/password', data)
+}

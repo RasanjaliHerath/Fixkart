@@ -14,7 +14,7 @@ export default function AdminGate() {
     event.preventDefault()
     if (await login(username.trim(), password)) setPassword('')
   }
-  return <main className="admin-entry"><section className="admin-entry-card">
+  return <main className="admin-entry motion-page"><section className="admin-entry-card">
     <Logo/><span className="admin-demo-tag"><ShieldAlert size={15}/>BACKEND ADMIN ACCESS</span>
     <h1>FixKart Admin</h1><p>Sign in with the administrator credentials configured on the Spring Boot backend.</p>
     <form className="admin-auth-form" onSubmit={submit}>

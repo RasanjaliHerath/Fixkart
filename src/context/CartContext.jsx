@@ -1,10 +1,18 @@
 import { useCallback, useMemo, useState } from 'react'
 import { CartContext } from './CartState.js'
-function readCart() { try { const value = JSON.parse(localStorage.getItem('fixkart-cart') || '[]'); return Array.isArray(value) ? value : [] } catch { return [] } }
+const CART_KEY = 'fixkart-cart'
+function readCart() {
+  try {
+    const value = JSON.parse(localStorage.getItem(CART_KEY) || '[]')
+    if (Array.isArray(value)) return { items: value, recoveredOrders: [] }
+    if (Array.isArray(value?.items) && Array.isArray(value.recoveredOrders)) return value
+  } catch { /* An unreadable cart starts empty. */ }
+  return { items: [], recoveredOrders: [] }
+}
 const lineKey = (item) => item.lineId || item.id
 export function CartProvider({ children }) {
-  const [items, setItems] = useState(readCart)
-  const update = useCallback((next) => { localStorage.setItem('fixkart-cart', JSON.stringify(next)); setItems(next) }, [])
+  const [items, setItems] = useState(() => readCart().items)
+  const update = useCallback((next) => { localStorage.setItem(CART_KEY, JSON.stringify({ ...readCart(), items: next })); setItems(next) }, [])
   const addItem = useCallback((item) => {
     const existing = items.find((entry) => lineKey(entry) === lineKey(item))
     const requested = Number(item.quantity) || 1
@@ -30,17 +38,26 @@ export function CartProvider({ children }) {
     }
     update(next)
   }, [items, update])
-  const consumeItems = useCallback((consumedItems) => {
+  const consumeItems = useCallback((consumedItems, orderId) => {
+    const cart = readCart()
+    const receiptId = String(orderId)
+    if (cart.recoveredOrders.includes(receiptId)) {
+      setItems(cart.items)
+      return
+    }
     const consumed = new Map(consumedItems.map((item) => [item.lineKey || item.lineId || item.id, Math.max(0, Number(item.quantity) || 0)]))
-    const next = items.flatMap((item) => {
+    const next = cart.items.flatMap((item) => {
       const key = lineKey(item)
       const remaining = (Number(item.quantity) || 0) - (consumed.get(key) || 0)
       if (remaining <= 0) return []
       consumed.delete(key)
       return [{ ...item, quantity: remaining }]
     })
-    update(next)
-  }, [items, update])
+    localStorage.setItem(CART_KEY, JSON.stringify({
+      items: next, recoveredOrders: [...cart.recoveredOrders, receiptId],
+    }))
+    setItems(next)
+  }, [])
   const syncProducts = useCallback((products) => {
     const byId = new Map(products.map((product) => [String(product.id), product]))
     const next = items.map((item) => {

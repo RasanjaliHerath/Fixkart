@@ -30,14 +30,32 @@ export async function initializeCsrf() {
   return (await api.get('/csrf')).data
 }
 
+const adminExpiryListeners = new Set()
+let adminSessionGeneration = 0
+
+export function onAdminSessionExpired(listener) {
+  adminExpiryListeners.add(listener)
+  return () => adminExpiryListeners.delete(listener)
+}
+
+function requiresAdmin(config) {
+  const path = String(config?.url || '').split('?')[0].replace(/\/+$/, '')
+  const method = (config?.method || 'get').toLowerCase()
+  if (path === '/orders/my') return false
+  if (/^\/(admin|orders|repairs|customers)(\/|$)/.test(path)) return true
+  return /^\/products(\/|$)/.test(path) && ['post', 'put', 'patch', 'delete'].includes(method)
+}
+
 export async function authenticateAdmin(username, password) {
   await api.post('/admin-auth/login', { username, password })
+  adminSessionGeneration += 1
 }
 
 export async function checkAdminSession() { await api.get('/admin-auth/me') }
 export async function logoutAdmin() { await api.post('/admin-auth/logout') }
 
 api.interceptors.request.use(async (config) => {
+  if (requiresAdmin(config)) config.adminSessionGeneration = adminSessionGeneration
   const method = (config.method || 'get').toLowerCase()
   if (['post', 'put', 'patch', 'delete'].includes(method) && !String(config.url || '').includes('/csrf') && typeof document !== 'undefined' && !document.cookie.includes('XSRF-TOKEN=')) {
     await api.get('/csrf')
@@ -47,7 +65,13 @@ api.interceptors.request.use(async (config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(Object.assign(error, { userMessage: getApiErrorMessage(error) })),
+  (error) => {
+    if (error.response?.status === 401 && error.config?.adminSessionGeneration === adminSessionGeneration) {
+      adminSessionGeneration += 1
+      adminExpiryListeners.forEach(listener => listener())
+    }
+    return Promise.reject(Object.assign(error, { userMessage: getApiErrorMessage(error) }))
+  },
 )
 
 export function mediaUrl(path) { return api.defaults.baseURL + path }

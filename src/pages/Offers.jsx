@@ -16,8 +16,8 @@ export default function Offers() {
   return <Container className="listing-page">
     <h1>Offers &amp; Promotions</h1><p>Eligible discounts are applied automatically at checkout.</p>
     {!result ? <p role="status">Loading offers…</p> : result.error ? <p role="alert">{result.error}</p> :
-      result.offers.length ? <div className="repair-how-grid">{result.offers.map(offer =>
-        <article className="repair-how-item" key={offer.id}>
+      result.offers.length ? <div className="repair-how-grid motion-stagger">{result.offers.map(offer =>
+        <article className="repair-how-item motion-offer" key={offer.id}>
           <h2>{offer.title}</h2><p>{offer.description}</p>
           <strong>{offer.discountType === 'PERCENTAGE' ? offer.discountValue + '%' : 'LKR ' + offer.discountValue} off per item</strong>
           <p>Valid until {new Date(offer.endsAt).toLocaleString()}</p>
