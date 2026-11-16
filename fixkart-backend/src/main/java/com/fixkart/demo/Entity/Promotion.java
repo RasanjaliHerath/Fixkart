@@ -23,6 +23,7 @@ public class Promotion {
     @NotNull @Size(max=500) @ElementCollection(fetch=FetchType.EAGER)
     public Set<@Positive Long> productIds = Set.of();
     @Size(max=80) public String category;
+    public String imageUrl;
     public Instant createdAt;
     public Instant updatedAt;
 }

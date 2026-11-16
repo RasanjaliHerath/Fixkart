@@ -90,6 +90,17 @@ public class ImageStorage {
         });
     }
 
+    public void removePromotionAfterCommit(String reference) {
+        String prefix = "/promotions/media/";
+        if (reference == null || !reference.startsWith(prefix)) return;
+        String name = reference.substring(prefix.length());
+        if (!name.matches("[a-f0-9-]{36}\\.(jpg|png|webp)")) return;
+        Path path = root.resolve("promotions").resolve(name);
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override public void afterCommit() { remove(path); }
+        });
+    }
+
     public void removeRepairAfterCommit(String name) {
         if (!name.matches("[a-f0-9-]{36}\\.(jpg|png|webp)")) return;
         Path path = root.resolve("repairs").resolve(name);

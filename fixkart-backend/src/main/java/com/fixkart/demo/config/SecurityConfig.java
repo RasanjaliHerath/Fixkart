@@ -103,7 +103,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/csrf", "/api/promotions", "/api/promotions/quote").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/csrf", "/api/promotions", "/api/promotions/quote", "/api/promotions/media/*").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/admin-auth/login", "/api/contact").permitAll()
                         .anyRequest().hasRole("ADMIN"))
@@ -111,7 +111,3 @@ public class SecurityConfig {
                 .build();
     }
 }
-
-
-
-

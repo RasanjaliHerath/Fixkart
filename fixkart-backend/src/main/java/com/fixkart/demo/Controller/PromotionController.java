@@ -3,6 +3,9 @@ package com.fixkart.demo.Controller;
 import com.fixkart.demo.Entity.Promotion;
 import com.fixkart.demo.Repository.PromotionRepository;
 import com.fixkart.demo.Service.PromotionPricing;
+import com.fixkart.demo.Service.ImageStorage;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
@@ -14,12 +17,15 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 public class PromotionController {
+    private static final String MEDIA_PREFIX = "/promotions/media/";
+    private final ImageStorage images;
     private final PromotionRepository promotions;
     private final PromotionPricing pricing;
     private final com.fixkart.demo.Service.ProductService products;
 
-    public PromotionController(PromotionRepository promotions, PromotionPricing pricing, com.fixkart.demo.Service.ProductService products) {
+    public PromotionController(PromotionRepository promotions, PromotionPricing pricing, com.fixkart.demo.Service.ProductService products, ImageStorage images) {
         this.products = products;
+        this.images = images;
         this.promotions = promotions;
         this.pricing = pricing;
     }
@@ -37,27 +43,63 @@ public class PromotionController {
     @GetMapping("/api/admin/promotions")
     public List<Promotion> list() { return promotions.findAll(); }
 
-    @PostMapping("/api/admin/promotions")
+    @GetMapping("/api/promotions/media/{name}")
+    public org.springframework.http.ResponseEntity<org.springframework.core.io.FileSystemResource> image(@PathVariable String name) {
+        return images.read("promotions", name, false);
+    }
+
+    @PostMapping(path = "/api/admin/promotions", consumes = "application/json")
     @ResponseStatus(HttpStatus.CREATED)
     public Promotion create(@Valid @RequestBody Promotion form) {
+        return createWithImage(form, null);
+    }
+
+    @PostMapping(path = "/api/admin/promotions", consumes = "multipart/form-data")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    public Promotion createWithImage(@Valid @RequestPart("offer") Promotion form,
+            @RequestPart(required = false) MultipartFile image) {
         form.id = null;
         form.createdAt = Instant.now();
+        form.imageUrl = image == null ? null : MEDIA_PREFIX + images.store("promotions", image);
         return save(form);
     }
 
-    @PutMapping("/api/admin/promotions/{id}")
+    @PutMapping(path = "/api/admin/promotions/{id}", consumes = "application/json")
+    @Transactional
     public Promotion update(@PathVariable Long id, @Valid @RequestBody Promotion form) {
+        return updateWithImage(id, form, null, false);
+    }
+
+    @PutMapping(path = "/api/admin/promotions/{id}", consumes = "multipart/form-data")
+    @Transactional
+    public Promotion updateWithImage(@PathVariable Long id, @Valid @RequestPart("offer") Promotion form,
+            @RequestPart(required = false) MultipartFile image,
+            @RequestParam(defaultValue = "false") boolean removeImage) {
+        if (image != null && removeImage)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose either replacement or removal");
+        Promotion current = lock(id);
         form.id = id;
-        form.createdAt = find(id).createdAt;
+        form.createdAt = current.createdAt;
+        form.imageUrl = current.imageUrl;
+        if (image != null || removeImage) {
+            form.imageUrl = image == null ? null : MEDIA_PREFIX + images.store("promotions", image);
+            images.removePromotionAfterCommit(current.imageUrl);
+        }
         return save(form);
     }
 
     @DeleteMapping("/api/admin/promotions/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) { promotions.delete(find(id)); }
+    @Transactional
+    public void delete(@PathVariable Long id) {
+        Promotion current = lock(id);
+        promotions.delete(current);
+        images.removePromotionAfterCommit(current.imageUrl);
+    }
 
-    private Promotion find(Long id) {
-        return promotions.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    private Promotion lock(Long id) {
+        return promotions.findLockedById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     private Promotion save(Promotion form) {
@@ -70,4 +112,3 @@ public class PromotionController {
         return promotions.save(form);
     }
 }
-

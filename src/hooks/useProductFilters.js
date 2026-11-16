@@ -1,3 +1,4 @@
+import { isStorefrontCategory } from '../data/categories.js'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { devices, phoneBrands } from '../data/devices.js'
@@ -93,6 +94,6 @@ export default function useProductFilters() {
     else if (key === 'device') update({ device: null, deviceBrand: null })
     else update({ [key]: null })
   }, [filters.brands, setBrands, update])
-  const categoryCounts = useMemo(() => [{ name:'All Products',slug:'',count:products.length,description:'Explore the full FixKart collection.' },...categories.map((entry) => ({ ...entry, count: products.filter((product) => product.category === entry.slug).length }))], [categories,products])
+  const categoryCounts = useMemo(() => [{ name:'All Products',slug:'',count:products.length,description:'Explore the full FixKart collection.' },...categories.filter(isStorefrontCategory).map((entry) => ({ ...entry, count: products.filter((product) => product.category === entry.slug).length }))], [categories,products])
   return { filters, categoryProducts, brandsForCategory, categoryCounts, filteredProducts, pageProducts, page, pageCount, update, setBrands, setSearch, clearAll, clearOne, refreshProducts, loading: catalogLoading || (Boolean(category || searchValue) && queryLoading), error: catalogError || ((category || searchValue) ? queryError : '') }
 }

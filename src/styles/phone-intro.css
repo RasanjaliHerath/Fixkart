@@ -1,0 +1,102 @@
+.phone-intro-content { display: contents; }
+
+.phone-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 47%, var(--surface-alt), var(--bg) 75%);
+  color: var(--text);
+  perspective: 900px;
+  animation: phone-intro-exit 1800ms linear both;
+}
+
+.phone-intro-device {
+  position: relative;
+  display: grid;
+  width: min(48vw, 37dvh, 224px);
+  aspect-ratio: 9 / 19.2;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--muted) 56%, var(--surface));
+  border-radius: 16% / 7.5%;
+  background: linear-gradient(145deg, var(--surface), var(--muted) 54%, var(--surface-alt));
+  box-shadow: 0 22px 55px #0003, inset 0 0 0 1px #ffffff24;
+  animation: phone-intro-settle 1200ms cubic-bezier(.2,.65,.24,1) both;
+}
+
+.phone-intro-screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  border-radius: 14% / 6.5%;
+  background: color-mix(in srgb, var(--surface) 88%, var(--bg));
+  box-shadow: inset 0 0 0 1px #0002;
+}
+
+.phone-intro-light {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transform-origin: bottom;
+  background: linear-gradient(180deg, var(--surface) 8%, color-mix(in srgb, var(--accent) 23%, var(--surface)));
+  animation: phone-intro-power 800ms cubic-bezier(.25,.64,.28,1) 400ms both;
+}
+
+.phone-intro-camera, .phone-intro-gesture {
+  position: absolute;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--text) 85%, var(--muted));
+}
+.phone-intro-camera { top: 4%; width: 29%; height: 2.6%; }
+.phone-intro-gesture { bottom: 3%; width: 34%; height: 2px; opacity: .45; }
+
+.phone-intro-brand {
+  padding-inline: 4px;
+  text-align: center;
+  animation: phone-intro-wordmark 520ms cubic-bezier(.22,.61,.36,1) 660ms both;
+}
+.phone-intro-brand strong {
+  font: 800 clamp(1.25rem, min(8vw, 5dvh), 2.8rem)/1 Manrope, system-ui, sans-serif;
+  letter-spacing: -.06em;
+}
+.phone-intro-brand strong span { color: var(--accent); }
+.phone-intro-brand p {
+  margin: .6em 0 0;
+  font-size: clamp(.58rem, min(2.8vw, 2dvh), .8rem);
+  font-weight: 650;
+}
+
+@keyframes phone-intro-settle {
+  0% { opacity: 0; transform: translateY(8px) scale(.955) rotateY(-7deg); }
+  33% { opacity: 1; transform: translateY(0) scale(.99) rotateY(-7deg); }
+  70% { opacity: 1; transform: scale(1) rotateY(5deg); }
+  100% { opacity: 1; transform: scale(1) rotateY(0); }
+}
+@keyframes phone-intro-power {
+  from { transform: scaleY(0); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes phone-intro-wordmark {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes phone-intro-exit {
+  0%, 66.67% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes phone-intro-static { from, to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-intro {
+    animation-name: phone-intro-static;
+    animation-duration: 180ms !important;
+  }
+  .phone-intro .phone-intro-device,
+  .phone-intro .phone-intro-light,
+  .phone-intro .phone-intro-brand { animation: none !important; }
+}
