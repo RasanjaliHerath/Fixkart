@@ -42,6 +42,7 @@ public class CheckoutController {
         }
     }
 
+    // Place an order for the signed-in customer
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Receipt checkout(Authentication user, @Valid @RequestBody CheckoutRequest request) {
@@ -53,11 +54,13 @@ public class CheckoutController {
                 request.quantity(), snapshot.strip(), request.requestKey(), request.reviewedUnitPrice(), request.reviewedTotal(), request.savedAddressId()));
     }
 
+    // Recover a checkout receipt by request key
     @GetMapping("/attempts/{key}")
     public Receipt recover(Authentication user, @PathVariable @Pattern(regexp="[A-Za-z0-9_-]{16,64}") String key) {
         return Receipt.from(orders.recoverCheckout(Long.valueOf(user.getName()), key));
     }
 
+    // Get a receipt for the signed-in customer
     @GetMapping("/{id}")
     public Receipt receipt(Authentication user, @PathVariable Long id) {
         return Receipt.from(orders.customerReceipt(Long.valueOf(user.getName()), id));

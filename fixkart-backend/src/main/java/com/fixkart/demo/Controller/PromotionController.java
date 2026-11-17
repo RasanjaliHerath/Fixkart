@@ -30,9 +30,11 @@ public class PromotionController {
         this.pricing = pricing;
     }
 
+    // List currently available promotions
     @GetMapping("/api/promotions")
     public List<Promotion> active() { return pricing.activeOffers(); }
 
+    // Calculate the promotion discount for a product and quantity
     @GetMapping("/api/promotions/quote")
     public PromotionPricing.Quote quote(@RequestParam @Positive Long productId, @RequestParam @Positive Integer quantity,
             jakarta.servlet.http.HttpServletResponse response) {
@@ -40,20 +42,24 @@ public class PromotionController {
         return pricing.quote(products.getProductById(productId), quantity);
     }
 
+    // List all promotions for admins
     @GetMapping("/api/admin/promotions")
     public List<Promotion> list() { return promotions.findAll(); }
 
+    // Get a stored promotion image
     @GetMapping("/api/promotions/media/{name}")
     public org.springframework.http.ResponseEntity<org.springframework.core.io.FileSystemResource> image(@PathVariable String name) {
         return images.read("promotions", name, false);
     }
 
+    // Create a promotion from JSON
     @PostMapping(path = "/api/admin/promotions", consumes = "application/json")
     @ResponseStatus(HttpStatus.CREATED)
     public Promotion create(@Valid @RequestBody Promotion form) {
         return createWithImage(form, null);
     }
 
+    // Create a promotion with an optional image
     @PostMapping(path = "/api/admin/promotions", consumes = "multipart/form-data")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
@@ -65,12 +71,14 @@ public class PromotionController {
         return save(form);
     }
 
+    // Update promotion details and keep its image
     @PutMapping(path = "/api/admin/promotions/{id}", consumes = "application/json")
     @Transactional
     public Promotion update(@PathVariable Long id, @Valid @RequestBody Promotion form) {
         return updateWithImage(id, form, null, false);
     }
 
+    // Update a promotion and optionally replace or remove its image
     @PutMapping(path = "/api/admin/promotions/{id}", consumes = "multipart/form-data")
     @Transactional
     public Promotion updateWithImage(@PathVariable Long id, @Valid @RequestPart("offer") Promotion form,
@@ -89,6 +97,7 @@ public class PromotionController {
         return save(form);
     }
 
+    // Delete a promotion
     @DeleteMapping("/api/admin/promotions/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional

@@ -29,6 +29,7 @@ public class ContactMessageController {
             @NotBlank @Size(max=4000) String message) {}
     public record StatusUpdate(@NotNull ContactMessage.Status status) {}
 
+    // Submit a contact message
     @PostMapping("/api/contact")
     @ResponseStatus(HttpStatus.CREATED)
     public void submit(@Valid @RequestBody Submission entry, HttpServletRequest request) {
@@ -54,6 +55,7 @@ public class ContactMessageController {
         submissions.merge(address, 1, Integer::sum);
     }
 
+    // List contact messages by page and status
     @GetMapping("/api/admin/contact-messages")
     public Page<ContactMessage> list(@RequestParam(required=false) ContactMessage.Status status,
             @RequestParam(defaultValue="0") @Min(0) @Max(100000) int page) {
@@ -63,6 +65,7 @@ public class ContactMessageController {
 
     public record DeleteMessages(@NotEmpty @Size(max = 100) java.util.Set<@NotNull @Positive Long> ids) {}
 
+    // Delete a contact message
     @DeleteMapping("/api/admin/contact-messages/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @org.springframework.transaction.annotation.Transactional
@@ -70,6 +73,7 @@ public class ContactMessageController {
         messages.deleteAllByIdInBatch(java.util.List.of(id));
     }
 
+    // Delete selected contact messages
     @PostMapping("/api/admin/contact-messages/bulk-delete")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @org.springframework.transaction.annotation.Transactional
@@ -77,6 +81,7 @@ public class ContactMessageController {
         messages.deleteAllByIdInBatch(selection.ids());
     }
 
+    // Update a contact message status
     @PatchMapping("/api/admin/contact-messages/{id}/status")
     @org.springframework.transaction.annotation.Transactional
     public ContactMessage update(@PathVariable Long id, @Valid @RequestBody StatusUpdate update) {

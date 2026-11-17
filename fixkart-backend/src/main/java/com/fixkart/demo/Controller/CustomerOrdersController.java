@@ -26,6 +26,7 @@ public class CustomerOrdersController {
         }
     }
 
+    // List orders for the signed-in customer
     @GetMapping("/api/orders/my")
     public List<Summary> myOrders(Authentication user) {
         return orders.getOrdersByCustomer(Long.valueOf(user.getName())).stream()

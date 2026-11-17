@@ -33,6 +33,7 @@ public class CustomerRepairBookingController {
         }
     }
 
+    // Book a repair without photos
     @PostMapping(consumes = "application/json")
     @ResponseStatus(HttpStatus.CREATED)
     public Summary create(Authentication user, @Valid @RequestBody Request request) {
@@ -50,6 +51,7 @@ public class CustomerRepairBookingController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.fixkart.demo.Service.ImageStorage images;
 
+    // Book a repair with optional photos
     @PostMapping(consumes = "multipart/form-data")
     @ResponseStatus(HttpStatus.CREATED)
     @org.springframework.transaction.annotation.Transactional
@@ -63,6 +65,7 @@ public class CustomerRepairBookingController {
         return Summary.from(entity);
     }
 
+    // Get a photo from a customer repair booking
     @GetMapping("/my/{id}/photos/{name}")
     public org.springframework.http.ResponseEntity<org.springframework.core.io.FileSystemResource> photo(
             Authentication user, @PathVariable Long id, @PathVariable String name) {
@@ -71,11 +74,13 @@ public class CustomerRepairBookingController {
         return images.read("repairs", name, true);
     }
 
+    // List repair bookings for the signed-in customer
     @GetMapping("/my")
     public List<Summary> list(Authentication user) {
         return bookings.customerBookings(Long.valueOf(user.getName())).stream().map(Summary::from).toList();
     }
 
+    // Get a customer repair booking by ID
     @GetMapping("/my/{id}")
     public Summary detail(Authentication user, @PathVariable Long id) {
         return Summary.from(bookings.customerBooking(Long.valueOf(user.getName()), id));

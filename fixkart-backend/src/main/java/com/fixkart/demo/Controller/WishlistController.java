@@ -19,14 +19,17 @@ public class WishlistController {
 
     public record AddItem(@NotNull @Positive Long productId) {}
 
+    // List wishlist items
     @GetMapping
     public List<Product> list(Authentication user) { return wishlist.list(customerId(user)); }
 
+    // Add a product to the wishlist
     @PostMapping
     public Product add(Authentication user, @Valid @RequestBody AddItem input) {
         return wishlist.add(customerId(user), input.productId());
     }
 
+    // Remove a product from the wishlist
     @DeleteMapping("/{productId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remove(Authentication user, @PathVariable @Positive Long productId) {

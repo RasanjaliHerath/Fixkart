@@ -35,6 +35,7 @@ public class AdminAuthController {
     public record Credentials(@NotBlank @Size(max = 190) String username,
             @NotBlank @Size(max = 72) String password) {}
 
+    // Sign in an administrator
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void login(@Valid @RequestBody Credentials form, HttpServletRequest request, HttpServletResponse response) {
@@ -58,6 +59,7 @@ public class AdminAuthController {
         sessions.saveContext(context, request, response);
     }
 
+    // Get the signed-in administrator
     @GetMapping("/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void session() {}

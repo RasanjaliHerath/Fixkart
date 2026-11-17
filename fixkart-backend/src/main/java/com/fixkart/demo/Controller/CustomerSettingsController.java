@@ -33,6 +33,7 @@ public class CustomerSettingsController {
     public record PasswordChange(@NotBlank @Size(max=72) String currentPassword,
             @NotBlank @Size(min=12,max=72) String newPassword, @NotBlank @Size(max=72) String confirmation) {}
 
+    // Update the customer profile
     @PutMapping("/profile")
     @Transactional
     public Customer profile(Authentication user, @Valid @RequestBody Profile input) {
@@ -45,11 +46,13 @@ public class CustomerSettingsController {
         return customer;
     }
 
+    // Get notification preferences
     @GetMapping("/notifications")
     public Preferences notifications(Authentication user) {
         return customers.findById(id(user)).map(this::preferences).orElseThrow(this::missing);
     }
 
+    // Update notification preferences
     @PutMapping("/notifications")
     @Transactional
     public Preferences updateNotifications(Authentication user, @Valid @RequestBody Preferences input) {
@@ -60,6 +63,7 @@ public class CustomerSettingsController {
         return preferences(customer);
     }
 
+    // Change the customer password
     @PutMapping("/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional

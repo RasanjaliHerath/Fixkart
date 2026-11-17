@@ -39,6 +39,7 @@ public class CustomerAuthController {
             @NotBlank @Size(min=8,max=72) String password) {}
     public record Credentials(@NotBlank @Email @Size(max=190) String email, @NotBlank @Size(max=72) String password) {}
 
+    // Register a customer account
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public Customer register(@Valid @RequestBody Registration form) {
@@ -49,6 +50,7 @@ public class CustomerAuthController {
         return service.addCustomer(customer);
     }
 
+    // Sign in a customer
     @PostMapping("/login")
     public Customer login(@Valid @RequestBody Credentials form, HttpServletRequest request, HttpServletResponse response) {
         Customer customer = customers.findByEmailIgnoreCase(normalize(form.email())).orElse(null);
@@ -71,6 +73,7 @@ public class CustomerAuthController {
         return customer;
     }
 
+    // Get the signed-in customer
     @GetMapping("/me")
     public Customer me(Authentication authentication) {
         return service.getCustomerById(Long.valueOf(authentication.getName()));

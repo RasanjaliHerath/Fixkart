@@ -26,6 +26,7 @@ public class AdminOverviewController {
     public record CustomerSummary(Long id, String name, String email, String phone, String address,
             long orders, long repairs, boolean deactivated) {}
 
+    // Get dashboard totals and recent activity
     @GetMapping("/overview")
     public Overview overview() {
         return new Overview(products.count(), customers.countByPasswordHashIsNotNull(), orders.count(), repairs.count(),
@@ -36,6 +37,7 @@ public class AdminOverviewController {
                         .map(booking -> new Activity(booking.getId(), booking.getDeviceModel(), booking.getStatus())).toList());
     }
 
+    // List customers by account status
     @GetMapping("/customers")
     public List<CustomerSummary> customers(@RequestParam(defaultValue = "false") boolean deactivated) {
         return customers.findByDeactivated(deactivated).stream().map(customer -> new CustomerSummary(customer.getId(),
