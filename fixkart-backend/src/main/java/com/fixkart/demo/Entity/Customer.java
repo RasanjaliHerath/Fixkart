@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Table(name = "demo_customers", uniqueConstraints = @UniqueConstraint(name = "uk_demo_customer_email", columnNames = "email"))
 public class Customer {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,6 +39,20 @@ public class Customer {
     public boolean isOfferNews() { return offerNews; }
     public void setOfferNews(boolean value) { offerNews = value; }
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean deactivated;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(length = 36)
+    private String sessionVersion;
+
+    public boolean isDeactivated() { return deactivated; }
+    public String getSessionVersion() { return sessionVersion; }
+    public void setDeactivated(boolean value) {
+        if (value && !deactivated) sessionVersion = java.util.UUID.randomUUID().toString();
+        deactivated = value;
+    }
+
     public Customer() { }
     public Customer(String name, String email, String phone, String address) {
         this.name = name; this.email = email; this.phone = phone; this.address = address;
@@ -53,4 +68,3 @@ public class Customer {
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
 }
-

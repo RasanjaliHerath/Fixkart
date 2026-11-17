@@ -55,7 +55,7 @@ public class SecurityConfig {
 
     @Bean
     @org.springframework.core.annotation.Order(1)
-    SecurityFilterChain customerSecurity(HttpSecurity http) throws Exception {
+    SecurityFilterChain customerSecurity(HttpSecurity http, org.springframework.beans.factory.ObjectProvider<com.fixkart.demo.Repository.CustomerRepository> customers) throws Exception {
         CookieCsrfTokenRepository csrfRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrfRepository.setCookiePath("/");
         return http.securityMatchers(matchers -> matchers
@@ -72,6 +72,25 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.POST,
                                 "/api/customer-auth/register", "/api/customer-auth/login").permitAll()
                         .anyRequest().hasRole("CUSTOMER"))
+                .addFilterBefore(new org.springframework.web.filter.OncePerRequestFilter() {
+                    @Override
+                    protected void doFilterInternal(jakarta.servlet.http.HttpServletRequest request,
+                            jakarta.servlet.http.HttpServletResponse response, jakarta.servlet.FilterChain chain)
+                            throws jakarta.servlet.ServletException, java.io.IOException {
+                        var holder = org.springframework.security.core.context.SecurityContextHolder.getContext();
+                        var auth = holder.getAuthentication();
+                        if (auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"))) {
+                            var customer = customers.getObject().findById(Long.valueOf(auth.getName()));
+                            if (customer.isEmpty() || customer.get().isDeactivated() ||
+                                    !java.util.Objects.equals(customer.get().getSessionVersion(), auth.getDetails())) {
+                                holder.setAuthentication(null);
+                                new org.springframework.security.web.context.HttpSessionSecurityContextRepository()
+                                        .saveContext(holder, request, response);
+                            }
+                        }
+                        chain.doFilter(request, response);
+                    }
+                }, org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class)
                 .logout(logout -> logout.logoutUrl("/api/customer-auth/logout").deleteCookies("JSESSIONID")
                         .logoutSuccessHandler((request, response, authentication) -> response.setStatus(204)))
                 .build();

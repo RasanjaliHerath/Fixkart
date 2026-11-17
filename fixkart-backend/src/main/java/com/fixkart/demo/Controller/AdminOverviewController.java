@@ -24,7 +24,7 @@ public class AdminOverviewController {
     public record Overview(long products, long customers, long orders, long repairs,
             long pendingOrders, long pendingRepairs, long lowStock, List<Activity> recentOrders, List<Activity> recentRepairs) {}
     public record CustomerSummary(Long id, String name, String email, String phone, String address,
-            long orders, long repairs) {}
+            long orders, long repairs, boolean deactivated) {}
 
     @GetMapping("/overview")
     public Overview overview() {
@@ -37,9 +37,9 @@ public class AdminOverviewController {
     }
 
     @GetMapping("/customers")
-    public List<CustomerSummary> customers() {
-        return customers.findAll().stream().map(customer -> new CustomerSummary(customer.getId(),
+    public List<CustomerSummary> customers(@RequestParam(defaultValue = "false") boolean deactivated) {
+        return customers.findByDeactivated(deactivated).stream().map(customer -> new CustomerSummary(customer.getId(),
                 customer.getName(), customer.getEmail(), customer.getPhone(), customer.getAddress(),
-                orders.countByCustomerId(customer.getId()), repairs.countByCustomerId(customer.getId()))).toList();
+                orders.countByCustomerId(customer.getId()), repairs.countByCustomerId(customer.getId()), customer.isDeactivated())).toList();
     }
 }

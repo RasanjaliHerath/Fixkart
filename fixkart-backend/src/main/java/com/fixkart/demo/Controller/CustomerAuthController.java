@@ -54,7 +54,7 @@ public class CustomerAuthController {
         Customer customer = customers.findByEmailIgnoreCase(normalize(form.email())).orElse(null);
         String hash = customer == null ? null : customer.getPasswordHash();
         if (form.password().getBytes(StandardCharsets.UTF_8).length > 72 ||
-                !passwords.matches(form.password(), hash == null ? dummyHash : hash) || hash == null)
+                !passwords.matches(form.password(), hash == null ? dummyHash : hash) || hash == null || customer.isDeactivated())
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         request.getSession();
         request.changeSessionId();
@@ -62,8 +62,10 @@ public class CustomerAuthController {
         csrf.setCookiePath("/");
         csrf.saveToken(null, request, response);
         var context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
-                customer.getId().toString(), null, AuthorityUtils.createAuthorityList("ROLE_CUSTOMER")));
+        var authentication = UsernamePasswordAuthenticationToken.authenticated(
+                customer.getId().toString(), null, AuthorityUtils.createAuthorityList("ROLE_CUSTOMER"));
+        authentication.setDetails(customer.getSessionVersion());
+        context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
         new HttpSessionSecurityContextRepository().saveContext(context, request, response);
         return customer;
@@ -76,4 +78,3 @@ public class CustomerAuthController {
 
     private static String normalize(String email) { return email.trim().toLowerCase(Locale.ROOT); }
 }
-

@@ -16,8 +16,19 @@ export async function createOrder(orderData) { return (await api.post('/orders',
 export async function getOrderById(id) { return (await api.get(`/orders/${encodeURIComponent(id)}`)).data }
 export async function getOrdersByCustomer(customerId) { return (await api.get(`/orders/customer/${encodeURIComponent(customerId)}`)).data }
 export async function getAllOrders() { return (await api.get('/orders')).data }
-export async function updateOrderStatus(id, status) { return (await api.patch(`/orders/${encodeURIComponent(id)}/status`, { status })).data }
-export async function cancelOrder(id) { return (await api.patch(`/orders/${encodeURIComponent(id)}/cancel`)).data }
+export async function setOrderArchived(id, archived) {
+  return (await api.patch('/orders/' + id + '/archive', { archived })).data
+}
+export async function updateOrderStatus(id, change) { return (await api.patch(`/orders/${encodeURIComponent(id)}/status`, change)).data }
+export async function correctOrderStatus(id, correction) {
+  return (await api.patch(`/orders/${encodeURIComponent(id)}/status-correction`, correction)).data
+}
+export async function getOrderStatusHistory(id) {
+  return (await api.get(`/orders/${encodeURIComponent(id)}/status-history`)).data
+}
+export async function cancelOrder(id, expectedRevision) {
+  return (await api.patch(`/orders/${encodeURIComponent(id)}/cancel`, { expectedRevision })).data
+}
 
 export async function submitCheckout(details) { return (await api.post('/checkout', details)).data }
 export async function getCheckoutReceipt(id) { return (await api.get('/checkout/' + encodeURIComponent(id))).data }

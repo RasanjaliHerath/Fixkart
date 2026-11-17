@@ -9,7 +9,7 @@ function focusable(panel) {
     getComputedStyle(element).visibility === 'visible')
 }
 
-export default function useModalFocus(layerRef, onClose, active = true) {
+export default function useModalFocus(layerRef, onClose, active = true, lockPagePosition = false) {
   useLayoutEffect(() => {
     if (!active) return
     const layer = layerRef.current
@@ -17,8 +17,13 @@ export default function useModalFocus(layerRef, onClose, active = true) {
     if (!panel) return
     const trigger = document.activeElement
     const background = []
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const { style } = document.body
+    const overflow = style.overflow
+    const scrollX = window.scrollX
+    const scrollY = window.scrollY
+    const previousPosition = { position: style.position, top: style.top, width: style.width }
+    style.overflow = 'hidden'
+    if (lockPagePosition) Object.assign(style, { position: 'fixed', top: '-' + scrollY + 'px', width: '100%' })
 
     for (let node = layer; node && node !== document.body; node = node.parentElement) {
       for (const sibling of node.parentElement.children) {
@@ -29,10 +34,10 @@ export default function useModalFocus(layerRef, onClose, active = true) {
       }
     }
 
-    const moveFocus = backwards => {
+    const moveFocus = (backwards, preventScroll = true) => {
       const controls = focusable(panel)
       const target = (backwards ? controls.at(-1) : controls[0]) || panel
-      target.focus({ preventScroll: true })
+      target.focus({ preventScroll })
     }
     const keydown = event => {
       if (event.key === 'Escape') {
@@ -44,7 +49,7 @@ export default function useModalFocus(layerRef, onClose, active = true) {
         const focused = document.activeElement
         if (!controls.includes(focused) || focused === (event.shiftKey ? controls[0] : controls.at(-1))) {
           event.preventDefault()
-          moveFocus(event.shiftKey)
+          moveFocus(event.shiftKey, !lockPagePosition)
         }
       }
     }
@@ -55,7 +60,11 @@ export default function useModalFocus(layerRef, onClose, active = true) {
     return () => {
       document.removeEventListener('keydown', keydown)
       background.forEach(element => { element.removeAttribute('inert') })
-      document.body.style.overflow = overflow
+      style.overflow = overflow
+      if (lockPagePosition) {
+        Object.assign(style, previousPosition)
+        window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' })
+      }
       const main = layer.closest('main')
       if (trigger?.isConnected) trigger.focus({ preventScroll: true })
       queueMicrotask(() => {
@@ -71,7 +80,7 @@ export default function useModalFocus(layerRef, onClose, active = true) {
         }
       })
     }
-  }, [active, layerRef, onClose])
+  }, [active, layerRef, onClose, lockPagePosition])
 }
 
 

@@ -1,33 +1,20 @@
-import { ArrowRight, CalendarDays, Package, Tag } from 'lucide-react'
+import { ArrowRight, CalendarDays, Tag } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Container from '../components/common/Container.jsx'
 import Reveal from '../components/home/Reveal.jsx'
 import useAdminDemo from '../hooks/useAdminDemo.js'
-import { listOffers, offerImageUrl } from '../services/promotionService.js'
+import PromotionImage from '../components/products/PromotionImage.jsx'
+import { listOffers } from '../services/promotionService.js'
 import './Offers.css'
 
 const money = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' })
 const date = new Intl.DateTimeFormat('en-LK', { dateStyle: 'medium', timeStyle: 'short' })
 
-function OfferPhoto({ candidates }) {
-  const [index, setIndex] = useState(0)
-  const product = candidates[index]
-
-  return product
-    ? <img key={index} className={product.banner ? 'store-offer-banner' : undefined}
-        src={product.image} alt={product.name} loading="lazy" onError={() => setIndex(index + 1)} />
-    : <Package size={56} strokeWidth={1} aria-hidden="true" />
-}
-
 function OfferCard({ offer, products, categories }) {
   const category = offer.category?.toLowerCase()
   const ids = new Set(offer.productIds.map(String))
   const eligible = products.filter(product => ids.has(product.id) || product.category.toLowerCase() === category)
-  const photos = eligible.filter(product => product.imageUrl?.trim()).sort((a, b) =>
-    Number(ids.has(b.id)) - Number(ids.has(a.id)) || a.id.localeCompare(b.id))
-  if (offer.imageUrl) photos.unshift({ image: offerImageUrl(offer.imageUrl), name: '', banner: true })
-  const photoKey = JSON.stringify(photos.map(product => [product.id, product.image]))
   const categorySlug = eligible.find(product => product.category.toLowerCase() === category)?.category
     ?? categories.find(item => item.slug.toLowerCase() === category)?.slug
   const productId = !category && ids.size === 1 ? [...ids][0] : null
@@ -40,7 +27,7 @@ function OfferCard({ offer, products, categories }) {
   return (
     <article className="store-offer-card">
       <div className="store-offer-photo">
-        <OfferPhoto key={photoKey} candidates={photos} />
+        <PromotionImage offer={offer} products={products} bannerClass="store-offer-banner" />
         <span className="store-offer-badge">{discount} OFF</span>
       </div>
       <div className="store-offer-copy">

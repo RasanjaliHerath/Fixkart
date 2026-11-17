@@ -22,6 +22,15 @@ public class Order {
     private String type;
     @Column(nullable = false, length = 40)
     private String status = "PLACED";
+    private java.time.Instant archivedAt;
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long statusRevision;
+
+    public long getStatusRevision() { return statusRevision; }
+    public void advanceStatusRevision() { statusRevision++; }
+
+    public java.time.Instant getArchivedAt() { return archivedAt; }
+    public void setArchivedAt(java.time.Instant value) { archivedAt = value; }
     @NotNull @Column(name = "total_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalPrice;
     @Column(name = "order_date", nullable = false)

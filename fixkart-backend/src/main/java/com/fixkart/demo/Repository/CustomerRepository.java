@@ -6,6 +6,7 @@ import java.util.Optional;
 
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
     long countByPasswordHashIsNotNull();
+    java.util.List<Customer> findByDeactivated(boolean deactivated);
     Optional<Customer> findByEmailIgnoreCase(String email);
 
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)

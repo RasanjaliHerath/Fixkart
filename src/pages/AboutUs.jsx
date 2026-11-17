@@ -2,7 +2,7 @@ import { ArrowRight, Compass, Headphones, MapPin, Package, Search, Target, UserR
 import { Link } from 'react-router-dom'
 import Container from '../components/common/Container.jsx'
 import Reveal from '../components/home/Reveal.jsx'
-import repair from '../assets/images/Repair.jpg'
+import repair from '../assets/images/fixkart.webp'
 import earbuds from '../assets/images/earbudsaudio.jpg'
 import chargers from '../assets/images/chargersandcbles.webp'
 import powerBanks from '../assets/images/powerbnk.jpg'

@@ -2,6 +2,8 @@ package com.fixkart.demo.Service;
 
 import com.fixkart.demo.Entity.Customer;
 import com.fixkart.demo.Entity.Order;
+import com.fixkart.demo.Entity.OrderStatusHistory;
+import com.fixkart.demo.Repository.OrderStatusHistoryRepository;
 import com.fixkart.demo.Entity.Product;
 import com.fixkart.demo.Repository.CustomerRepository;
 import com.fixkart.demo.Repository.OrderRepository;
@@ -15,15 +17,17 @@ import java.util.List;
 
 @Service
 public class OrderService {
-    private static final java.util.Set<String> ALLOWED_STATUSES = java.util.Set.of(
-            "PLACED", "CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED");
+    private static final List<String> LIFECYCLE = List.of(
+            "PLACED", "CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED");
     private final com.fixkart.demo.Repository.CustomerAddressRepository addresses;
     private final PromotionPricing pricing;
     private final OrderRepository orders;
+    private final OrderStatusHistoryRepository history;
     private final CustomerRepository customers;
     private final ProductRepository products;
-    public OrderService(OrderRepository orders, CustomerRepository customers, ProductRepository products, PromotionPricing pricing, com.fixkart.demo.Repository.CustomerAddressRepository addresses) {
+    public OrderService(OrderRepository orders, CustomerRepository customers, ProductRepository products, PromotionPricing pricing, com.fixkart.demo.Repository.CustomerAddressRepository addresses, OrderStatusHistoryRepository history) {
         this.addresses = addresses;
+        this.history = history;
         this.pricing = pricing;
         this.orders = orders; this.customers = customers; this.products = products;
     }
@@ -86,37 +90,71 @@ public class OrderService {
                 .orElseThrow(() -> ProductService.missing("Order", id));
     }
 
+    @Transactional
+    public Order setArchived(Long id, boolean archived) {
+        Order order = orders.findByIdForUpdate(id).orElseThrow(() -> ProductService.missing("Order", id));
+        if (archived && !"DELIVERED".equals(order.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only delivered orders can be archived");
+        }
+        if (archived && order.getArchivedAt() == null) order.setArchivedAt(java.time.Instant.now());
+        if (!archived) order.setArchivedAt(null);
+        return order;
+    }
+
     public List<Order> getAllOrders() { return orders.findAll(); }
     public Order getOrderById(Long id) { return orders.findById(id).orElseThrow(() -> ProductService.missing("Order", id)); }
     public List<Order> getOrdersByCustomer(Long customerId) {
         if (!customers.existsById(customerId)) throw ProductService.missing("Customer", customerId);
         return orders.findByCustomerId(customerId);
     }
+    public List<OrderStatusHistory> getStatusHistory(Long id) {
+        getOrderById(id);
+        return history.findByOrderIdOrderByIdDesc(id);
+    }
+
     @Transactional
-    public Order updateOrderStatus(Long id, String status) {
-        if (status == null || status.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Status is required");
+    public Order updateOrderStatus(Long id, long expectedRevision, String status, String admin) {
+        Order order = lockStatus(id, expectedRevision);
+        int current = LIFECYCLE.indexOf(order.getStatus());
+        int next = LIFECYCLE.indexOf(status);
+        if (current < 0 || next != current + 1)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only the next fulfillment status is allowed");
+        return recordStatus(order, status, admin, "Normal fulfillment update");
+    }
+
+    @Transactional
+    public Order correctOrderStatus(Long id, long expectedRevision, String status, String reason,
+            boolean terminalConfirmed, String admin) {
+        Order order = lockStatus(id, expectedRevision);
+        int current = LIFECYCLE.indexOf(order.getStatus());
+        int next = LIFECYCLE.indexOf(status);
+        if (current <= 0 || next != current - 1)
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Corrections can only return to the previous fulfillment stage. Cancelled orders require inventory reconciliation.");
+        if ("DELIVERED".equals(order.getStatus()) && !terminalConfirmed)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Confirm the delivered status correction separately");
+        if (reason == null || reason.isBlank() || reason.length() > 500)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a correction reason up to 500 characters");
+        return recordStatus(order, status, admin, reason.strip());
+    }
+
+    private Order lockStatus(Long id, long expectedRevision) {
         Order order = orders.findByIdForUpdate(id).orElseThrow(() -> ProductService.missing("Order", id));
-        String normalized = status.trim().toUpperCase(java.util.Locale.ROOT);
-        if (!ALLOWED_STATUSES.contains(normalized)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported order status");
-        if ("CANCELLED".equalsIgnoreCase(order.getStatus())) throw new ResponseStatusException(HttpStatus.CONFLICT, "Cancelled orders cannot be changed");
-        if (normalized.equals(order.getStatus())) return order;
-        String next = switch (order.getStatus()) {
-            case "PLACED" -> "CONFIRMED";
-            case "CONFIRMED" -> "PROCESSING";
-            case "PROCESSING" -> "PACKED";
-            case "PACKED" -> "SHIPPED";
-            case "SHIPPED" -> "OUT_FOR_DELIVERY";
-            case "OUT_FOR_DELIVERY" -> "DELIVERED";
-            default -> "";
-        };
-        if (!next.equals(normalized))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Invalid order status transition");
-        order.setStatus(normalized);
+        if (order.getStatusRevision() != expectedRevision)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Order status changed. Refresh and review the latest status.");
+        return order;
+    }
+
+    private Order recordStatus(Order order, String status, String admin, String reason) {
+        history.save(new OrderStatusHistory(order, order.getStatus(), status, admin, reason));
+        order.setStatus(status);
+        order.advanceStatusRevision();
         return orders.save(order);
     }
+
     @Transactional
-    public Order cancelOrder(Long id) {
-        Order order = orders.findByIdForUpdate(id).orElseThrow(() -> ProductService.missing("Order", id));
+    public Order cancelOrder(Long id, long expectedRevision, String admin) {
+        Order order = lockStatus(id, expectedRevision);
         if ("CANCELLED".equalsIgnoreCase(order.getStatus())) return order;
         if (!"PLACED".equalsIgnoreCase(order.getStatus())) throw new ResponseStatusException(HttpStatus.CONFLICT, "Only a placed order can be cancelled");
         Product product = products.findByIdForUpdate(order.getProduct().getId()).orElseThrow(() -> ProductService.missing("Product", order.getProduct().getId()));
@@ -124,10 +162,6 @@ public class OrderService {
         if (restoredStock < 0 || restoredStock > Integer.MAX_VALUE)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cancellation would exceed the valid stock range");
         product.setStock((int) restoredStock);
-        order.setStatus("CANCELLED");
-        return orders.save(order);
+        return recordStatus(order, "CANCELLED", admin, "Order cancelled and stock restored");
     }
 }
-
-
-

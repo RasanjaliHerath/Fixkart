@@ -61,9 +61,26 @@ public class ContactMessageController {
         return status == null ? messages.findAll(request) : messages.findByStatus(status, request);
     }
 
+    public record DeleteMessages(@NotEmpty @Size(max = 100) java.util.Set<@NotNull @Positive Long> ids) {}
+
+    @DeleteMapping("/api/admin/contact-messages/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @org.springframework.transaction.annotation.Transactional
+    public void delete(@PathVariable @Positive Long id) {
+        messages.deleteAllByIdInBatch(java.util.List.of(id));
+    }
+
+    @PostMapping("/api/admin/contact-messages/bulk-delete")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @org.springframework.transaction.annotation.Transactional
+    public void deleteSelected(@Valid @RequestBody DeleteMessages selection) {
+        messages.deleteAllByIdInBatch(selection.ids());
+    }
+
     @PatchMapping("/api/admin/contact-messages/{id}/status")
+    @org.springframework.transaction.annotation.Transactional
     public ContactMessage update(@PathVariable Long id, @Valid @RequestBody StatusUpdate update) {
-        var message = messages.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var message = messages.findLockedById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         message.status = update.status();
         return messages.save(message);
     }

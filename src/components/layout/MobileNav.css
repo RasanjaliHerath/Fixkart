@@ -1,0 +1,53 @@
+.mobile-drawer-layer {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.mobile-drawer-layer .drawer-backdrop { touch-action: none; }
+.mobile-drawer-layer .mobile-drawer {
+  bottom: auto;
+  height: 100vh;
+  height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+  border-inline-start: 1px solid var(--border);
+}
+.mobile-drawer-layer .drawer-head {
+  flex: none;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 8px 14px;
+}
+.mobile-drawer-layer .drawer-head .icon-button { width: 44px; height: 44px; }
+.drawer-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 0 max(14px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) 14px;
+  background:
+    linear-gradient(var(--surface) 60%, transparent) top / 100% 16px local no-repeat,
+    linear-gradient(transparent, var(--surface) 40%) bottom / 100% 16px local no-repeat,
+    radial-gradient(ellipse at top, var(--border), transparent 70%) top / 100% 8px scroll no-repeat,
+    radial-gradient(ellipse at bottom, var(--border), transparent 70%) bottom / 100% 8px scroll no-repeat;
+}
+.mobile-drawer-layer .drawer-links { padding-block: 6px; gap: 2px; }
+.mobile-drawer-layer .drawer-link { min-height: 44px; }
+.mobile-drawer-layer .drawer-link > svg { flex: none; }
+.drawer-shop-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 4px; }
+.drawer-shop-row .icon-button { width: 44px; height: 44px; }
+.drawer-shop-row .rotate { transform: rotate(180deg); }
+.mobile-drawer-layer .drawer-categories a { display: flex; align-items: center; min-height: 44px; }
+.drawer-account, .drawer-appearance { border-top: 1px solid var(--border); padding-block: 8px; }
+.drawer-account { display: grid; gap: 2px; }
+.drawer-appearance h2 { margin: 4px 10px 0; font-size: .94rem; font-weight: 750; }
+.drawer-appearance .theme-popover { padding-block: 8px; }
+.drawer-appearance .swatches { gap: clamp(5px, 2vw, 10px); flex-wrap: wrap; }
+.drawer-appearance .swatch { width: 34px; height: 34px; }
+.drawer-appearance .mode-options button { min-height: 44px; justify-content: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer-shop-row svg { transition: transform 180ms ease; }
+}
