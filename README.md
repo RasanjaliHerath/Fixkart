@@ -1,4 +1,6 @@
 # 🛒 FixKart — Best Parts. Best Repairs.
+![Uploading fixkart.webp…]()
+
 
 ### A Modern Full-Stack E-Commerce & Mobile Repair Management Platform
 
