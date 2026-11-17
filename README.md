@@ -1,37 +1,76 @@
-# FixKart
+# 🛒 FixKart — Best Parts. Best Repairs.
 
-FixKart is a React and Spring Boot e-commerce project for TICT4233. The catalog and public repair form use the MySQL-backed API. The admin area uses the API to manage products, order status and repair bookings, and displays counts from the database.
+### A Modern Full-Stack E-Commerce & Mobile Repair Management Platform
 
-## Run locally
+**FixKart** is a modern, responsive, full-stack web application designed to simplify the way customers shop for mobile phone accessories, purchase replacement parts, and book device repair services — all through one seamless digital platform.
 
-1. Start MySQL in XAMPP and create the database once in phpMyAdmin.
+Built using **React.js, Java Spring Boot, and MySQL**, FixKart combines an intuitive shopping experience with powerful backend services and a centralized administration dashboard.
 
-   ```sql
-   CREATE DATABASE IF NOT EXISTS fixkart_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
+The platform focuses on usability, efficient business operations, secure data handling, and a smooth customer experience across desktop and mobile devices.
 
-2. With a Java 21 JDK installed, run these commands from the project root in PowerShell. Set DB_USERNAME and DB_PASSWORD if your local database uses credentials other than root with an empty password.
+## ✨ Key Features
 
-   ```powershell
-   Set-Location fixkart-backend
-   $env:ADMIN_USERNAME = 'fixkart-admin'
-   $env:ADMIN_PASSWORD = '<replace with a unique password of at least 12 characters>'
-   .\mvnw.cmd spring-boot:run
-   ```
+### 🛍️ E-Commerce & Shopping
+- Browse mobile accessories, replacement parts, and electronic products.
+- Search, filter, and sort products.
+- View product details, pricing, and availability.
+- Add products to a shopping cart and wishlist.
+- Place orders through an integrated checkout process.
+- Explore promotional offers and special discounts.
 
-3. Open a second PowerShell window at the project root. Use Node.js 20.19+ or 22.12+.
+### 🔧 Mobile Repair Booking
+- Submit repair requests through an online booking form.
+- Provide device details and describe technical issues.
+- Track and manage repair requests.
+- Allow administrators to review and update repair bookings.
 
-   ```powershell
-   npm ci
-   npm run dev -- --strictPort
-   ```
+### 📦 Order Management
+- Customer registration and authentication.
+- Order placement and order tracking.
+- Order status updates throughout the fulfillment process.
+- Administrative status correction with confirmation and audit history.
+- Archive and restore completed orders while preserving historical records.
 
-4. Open http://localhost:5173. Sign in at /admin with the administrator credentials from step 2. The frontend defaults to http://localhost:8080/api. To override it, copy .env.example to .env.local and set VITE_API_BASE_URL to the backend origin, such as http://localhost:8080. Axios appends /api. If Vite runs at another origin, set FRONTEND_ORIGIN on the backend.
+### 🛡️ Admin Dashboard
+- Manage products and inventory.
+- Monitor customer orders and repair bookings.
+- Manage promotions and offers.
+- Review customer information.
+- Manage customer contact messages.
+- View operational statistics and database-driven summaries.
 
-## Phase 09 scope
+### 🎨 Modern User Experience
+- Fully responsive layouts for desktop, tablet, and mobile.
+- Clean, intuitive navigation.
+- Light and dark mode support.
+- Customizable accent colors.
+- Interactive product displays and user-friendly forms.
 
-Customers can register, sign in, and place real orders with one product per order. The existing administrator API uses HTTP Basic. Offers, wishlist, compatibility data and advanced admin previews retain their existing demo behavior.
+## 💻 Technology Stack
 
-Run npm run lint and npm run build in the project root. Run .\mvnw.cmd package in fixkart-backend to execute backend tests and package the application. See the backend README for the endpoint table and CSRF flow.
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, JavaScript, HTML5, CSS3, Vite |
+| Backend | Java 21, Spring Boot, RESTful APIs |
+| Database | MySQL / MariaDB |
+| API Integration | Axios, JSON |
+| Development Tools | Git, GitHub, VS Code, Spring Tool Suite, Postman |
+| Database Environment | XAMPP, phpMyAdmin |
 
-See [customer checkout setup and testing](fixkart-backend/CHECKOUT.md) for session, CSRF, schema and API examples.
+## 🏗️ System Architecture
+
+FixKart follows a client-server architecture, connecting a responsive React frontend to a Spring Boot backend through RESTful APIs.
+
+**React Frontend → REST API → Spring Boot Backend → MySQL Database**
+
+This architecture separates the presentation layer from business logic and data management, supporting maintainability and future development.
+
+## 🎯 Project Vision
+
+FixKart aims to bring mobile accessories shopping and device repair management into one convenient digital experience.
+
+By combining customer-focused shopping features with efficient administrative tools, the platform provides a practical foundation for modern mobile retail and repair businesses.
+
+**FixKart — Best Parts. Best Repairs.**
+
+*Built with a passion for modern web development, clean design, and practical software solutions.*
