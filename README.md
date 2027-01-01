@@ -1,8 +1,9 @@
 # FixKart
-![Uploading fixkart1.png…]()
+<img width="50%"  alt="fixkart1" src="https://github.com/user-attachments/assets/ba64576f-ecf3-4ace-bb1d-dc32ae499525" />
 
 FixKart is a React and Spring Boot e-commerce project for TICT4233. The catalog and public repair form use the MySQL-backed API. The admin area uses the API to manage products, order status and repair bookings, and displays counts from the database.
-![Uploading fixkart2.png…]()
+
+
 
 ## Run locally
 
