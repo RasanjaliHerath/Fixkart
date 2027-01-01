@@ -1,5 +1,5 @@
 # FixKart
-<img width="50%"  alt="fixkart1" src="https://github.com/user-attachments/assets/ba64576f-ecf3-4ace-bb1d-dc32ae499525" /> | 
+<img width="50%"  alt="fixkart1" src="https://github.com/user-attachments/assets/ba64576f-ecf3-4ace-bb1d-dc32ae499525" />
 <img width="50%" alt="fixkart2" src="https://github.com/user-attachments/assets/22838ccd-3f05-4c34-9da7-fca207b344b1" />
 
 
