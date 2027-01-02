@@ -28,7 +28,8 @@ FixKart is a React and Spring Boot e-commerce project for TICT4233. The catalog 
 
    ```powershell
    npm ci
-   npm run dev -- --strictPort
+   npm run dev -- --strictPortAttach files by dragging & dropping, selecting or pasting them.
+
    ```
 
 4. Open http://localhost:5173. Sign in at /admin with the administrator credentials from step 2. The frontend defaults to http://localhost:8080/api. To override it, copy .env.example to .env.local and set VITE_API_BASE_URL to the backend origin, such as http://localhost:8080. Axios appends /api. If Vite runs at another origin, set FRONTEND_ORIGIN on the backend.
@@ -38,4 +39,12 @@ FixKart is a React and Spring Boot e-commerce project for TICT4233. The catalog 
 See [customer checkout setup and testing](fixkart-backend/CHECKOUT.md) for session, CSRF, schema and API examples.
 <img width="1899" height="913" alt="fixkart4" src="https://github.com/user-attachments/assets/5d112e95-9314-4e6a-af9c-9986bc04ddfb" />
 <img width="1894" height="910" alt="fixkart3" src="https://github.com/user-attachments/assets/125bd9a4-8cab-4622-8383-66b911efe842" />
+![Uploading fixkart9.png…]()
+<img width="1897" height="900" alt="fixkart10" src="https://github.com/user-attachments/assets/6ab138e0-3dc9-4da0-93e0-8f3ae4adf0f2" />
+<img width="1906" height="898" alt="fixkart11" src="https://github.com/user-attachments/assets/7ec8a59e-36f8-4b67-80e2-049420641f3a" />
+
+
+
+
+
 
